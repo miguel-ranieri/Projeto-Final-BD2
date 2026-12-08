@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aprendizado de Máquina Supervisionado + Banco de Dados</title>
+<style>
+:root{--bg:#ecefe4;--c:#fbf9f1;--l:#c9cdb9;--t:#12302b;--tx:#2b3f3a;--m:#5d6e68;--a:#2f4bd8;--w:#c4540a}
+.lt{}.dk{--bg:#12302b;--c:#1b4139;--l:#3b6a62;--t:#f4efdf;--tx:#d9e2d6;--m:#9db5ab;--a:#f2b632;--w:#ff8a5c}
+.mn{--bg:#cfd8d6;--c:#e9efed;--l:#a3b4b1;--t:#0f2a30;--tx:#25393d;--m:#4c6266;--a:#1d3fbf;--w:#b0420f}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#0a1512;overflow:hidden;font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif}
+#st{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0;overflow:hidden}
+.s{position:absolute;inset:0;padding:48px 72px 70px;background:var(--bg);color:var(--t);opacity:0;visibility:hidden;transition:opacity .5s,transform .5s;transform:scale(1.03)}
+.s.on{opacity:1;visibility:visible;transform:none}.s.out{transform:scale(.97)}
+.s::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none}
+.lt::before{background-image:radial-gradient(var(--l) 1.2px,transparent 1.4px);background-size:28px 28px;opacity:.6}
+.dk::before{background:repeating-radial-gradient(circle at 105% 108%,transparent 0 70px,rgba(244,239,223,.07) 70px 71px)}
+.mn::before{background:linear-gradient(112deg,transparent 64%,rgba(29,63,191,.1) 64%)}
+.s>*:not(.ab){position:relative;z-index:1}.ab{position:absolute;z-index:1}
+h1{font:700 56px/1.08 Georgia,"Times New Roman",serif;color:var(--t)}h2{font:700 40px/1.12 Georgia,serif;margin-bottom:10px;color:var(--t)}
+.k{color:var(--a);font-size:18px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:10px}.k::before{content:"";width:34px;height:4px;background:var(--w)}
+p,li{font-size:21px;line-height:1.45;color:var(--tx)}p{margin:10px 0}ul{padding-left:22px}li{margin:6px 0}
+b{color:var(--t)}.m{color:var(--m)}.g{display:grid;gap:24px;margin-top:18px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.cd{background:var(--c);border:1px solid var(--l);border-left:6px solid var(--a);border-radius:2px;padding:16px 20px}.cd p,.cd li{font-size:19px}
+.cd h3{font-size:21px;color:var(--t);margin-bottom:4px}.w{border-left-color:var(--w)}
+.ov{display:grid;grid-template-columns:1fr 380px;gap:20px;align-items:center}
+table{border-collapse:collapse;width:100%;margin-top:12px}td,th{border-bottom:1px solid var(--l);padding:7px 10px;text-align:left;font-size:18px;color:var(--tx)}th{color:var(--a);font-weight:700;border-bottom:2px solid var(--a)}
+code{font-family:Consolas,monospace;color:var(--w);font-size:.9em;font-weight:600}
+.fl{display:flex;align-items:center;gap:10px;margin-top:20px}.bx{background:var(--c);border:2px solid var(--a);border-radius:2px;padding:14px;text-align:center;font-size:19px;flex:1;color:var(--t)}
+.ar{color:var(--w);font-size:30px}
+.ic{width:36px;height:36px;fill:none;stroke:var(--a);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:6px}
+.r{opacity:0}.on .r{animation:inU .7s both;animation-delay:calc(var(--i)*.35s)}
+.on .r:nth-child(3n+2){animation-name:inL}.on .r:nth-child(3n){animation-name:inR}.on table.r{animation-name:inS}
+@keyframes inU{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+@keyframes inR{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+@keyframes inS{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.pt{opacity:0}.on .pt{animation:fi .4s both;animation-delay:calc(var(--i)*.06s + .5s)}@keyframes fi{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.ln{stroke-dasharray:1400;stroke-dashoffset:1400}.on .ln{animation:dr 1.8s 1.2s ease forwards}@keyframes dr{to{stroke-dashoffset:0}}
+.bar{height:26px;background:var(--a);border-radius:0 3px 3px 0;width:0;transition:width 1.2s ease;transition-delay:calc(var(--i)*.15s + .4s)}.on .bar{width:var(--w)}
+.row{display:grid;grid-template-columns:150px 1fr 70px;gap:12px;align-items:center;margin:9px 0;font-size:19px;color:var(--t)}
+.cm{display:grid;grid-template-columns:repeat(2,90px);gap:4px}.cm div{padding:14px 0;text-align:center;font-size:24px;font-weight:700;border-radius:2px;color:var(--bg)}
+.ok{background:var(--a)}.er{background:var(--w)}
+.cv h1{max-width:680px}.cv p{max-width:680px}.a1 h2,.a1 p,.a1 .cd{max-width:720px}
+#ui{position:absolute;bottom:0;left:0;right:0;height:46px;display:flex;align-items:center;gap:14px;padding:0 24px;z-index:9}
+#pg{flex:1;height:5px;background:rgba(120,130,125,.4);border-radius:3px}#pb{height:100%;background:#f2b632;border-radius:3px;transition:width .4s}
+button{background:rgba(18,48,43,.9);color:#f4efdf;border:1px solid rgba(255,255,255,.3);border-radius:4px;padding:4px 14px;font-size:18px;cursor:pointer}button:hover,button:focus-visible{border-color:#f2b632}
+#n{color:#7d8f89;font-size:16px;min-width:50px;text-align:right}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style></head><body>
+<div id="st">
+
+<section class="s dk cv"><svg class="ab" id="cv" viewBox="0 0 500 500" style="left:700px;top:110px;width:520px;height:520px" fill="none"></svg><div style="margin-top:120px"><p class="k">Banco de Dados 2 · Sistemas de Informação</p>
+<h1 class="r" style="--i:0">Aprendizado de Máquina Supervisionado integrado a Banco de Dados Relacional</h1>
+<p class="r m" style="--i:1;font-size:26px">Previsão de cancelamento de cartão de crédito</p>
+<p class="r" style="--i:2;margin-top:50px">Miguel Ranieri Godoi Ferreira<br>Pedro Benfica Braga Silva<br>Tiago Arthur Vidoto Jorge</p></div></section>
+
+<section class="s lt a1"><p class="k">O problema</p><h2>Como transformar registros históricos em decisões?</h2><svg class="ab" viewBox="0 0 320 440" style="left:880px;top:90px;width:320px;height:440px" fill="none" stroke="var(--a)" stroke-width="3" stroke-linejoin="round"><g class="pt" style="--i:0"><ellipse cx="110" cy="40" rx="80" ry="22"/><path d="M30 40v90a80 22 0 0 0 160 0V40M30 85a80 22 0 0 0 160 0"/><text x="110" y="160" fill="var(--m)" stroke="none" font-size="16" text-anchor="middle">registros no SGBD</text></g><path class="pt" style="--i:6" d="M110 175v45m-10-10l10 12 10-12" stroke="var(--w)"/><g class="pt" style="--i:9"><rect x="30" y="235" width="160" height="70" rx="3"/><text x="110" y="278" fill="var(--t)" stroke="none" font-size="22" text-anchor="middle">modelo f(x)</text></g><path class="pt" style="--i:12" d="M110 318v45m-10-10l10 12 10-12" stroke="var(--w)"/><g class="pt" style="--i:15"><rect x="20" y="380" width="180" height="16" fill="var(--c)"/><rect x="20" y="380" width="126" height="16" fill="var(--w)" stroke="none"/><text x="110" y="424" fill="var(--t)" stroke="none" font-size="17" text-anchor="middle">P(cancelar) = 0,70</text></g></svg>
+<p class="r" style="--i:0">Organizações acumulam grandes volumes de dados em sistemas gerenciadores de bancos de dados. Guardar esses registros não basta: a pergunta é como usá-los para decidir melhor.</p>
+<p class="r" style="--i:1">O <b>Aprendizado de Máquina (AM)</b> permite que um programa melhore seu desempenho em uma tarefa a partir da experiência, isto é, dos dados (Mitchell, 1997).</p>
+<p class="r" style="--i:2">O aprendizado supervisionado é a vertente mais difundida na indústria porque resolve problemas de previsão cujo resultado passado é conhecido: aprovação de crédito, detecção de fraude e <b>cancelamento de clientes (churn)</b>.</p>
+<div class="cd r" style="--i:3;margin-top:22px"><h3>Nosso caso</h3><p>Uma operadora fictícia de cartão de crédito quer identificar clientes com maior chance de cancelar, para abordá-los com ações de retenção.</p></div></section>
+
+<section class="s mn"><p class="k">Fundamentos</p><h2>Aprender com exemplos que já trazem a resposta</h2>
+<p class="r" style="--i:0">O algoritmo recebe pares <code>(x, y)</code>: <b>x</b> é o vetor de atributos (features) de um caso e <b>y</b> é o resultado correto (rótulo ou target). O objetivo é aprender uma função que leve de x a y e que <b>generalize para exemplos nunca vistos</b>. “Supervisionado” indica que há um “professor” fornecendo a resposta durante o treinamento.</p>
+<div class="fl"><div class="bx r" style="--i:1">Atributos x<br><span class="m" style="font-size:16px">idade, renda, atrasos, chamados…</span></div><span class="ar r" style="--i:2">→</span><div class="bx r" style="--i:2">Modelo<br><span class="m" style="font-size:16px">função aprendida</span></div><span class="ar r" style="--i:3">→</span><div class="bx r" style="--i:3">Previsão<br><span class="m" style="font-size:16px">cancela / não cancela</span></div></div>
+<div class="cd r w" style="--i:4;margin-top:22px"><h3>Rótulo no nosso exemplo</h3><p>A coluna <code>cancelou</code> (0 ou 1) é o rótulo; as demais colunas da view são os atributos. É um problema de <b>classificação binária</b> (o rótulo é uma categoria); se fosse um valor numérico, seria regressão.</p></div></section>
+
+<section class="s lt"><p class="k">Como funciona</p><h2>O fluxo do treinamento à previsão</h2>
+<p>Esse processo se alinha às fases de modelagem e avaliação do CRISP-DM, modelo de referência para mineração de dados (Chapman et al., 2000).</p>
+<div class="g g3" style="grid-template-columns:repeat(5,1fr);gap:12px">
+<div class="cd r" style="--i:0"><svg class="ic" viewBox="0 0 36 36"><rect x="3" y="6" width="30" height="24"/><path d="M3 14h30M14 6v24"/></svg><h3>1. Preparar</h3><p>Coleta, limpeza e organização dos dados.</p></div>
+<div class="cd r" style="--i:1"><svg class="ic" viewBox="0 0 36 36"><rect x="2" y="8" width="23" height="20"/><rect x="29" y="8" width="5" height="20" fill="var(--w)" stroke="var(--w)"/></svg><h3>2. Dividir</h3><p>Separação em treino e teste.</p></div>
+<div class="cd r" style="--i:2"><svg class="ic" viewBox="0 0 36 36"><circle cx="18" cy="18" r="6"/><path d="M18 3v6M18 27v6M3 18h6M27 18h6M8 8l4 4M24 24l4 4M28 8l-4 4M12 24l-4 4"/></svg><h3>3. Treinar</h3><p>O modelo ajusta seus parâmetros no treino.</p></div>
+<div class="cd r" style="--i:3"><svg class="ic" viewBox="0 0 36 36"><path d="M5 19l9 9 17-19"/></svg><h3>4. Avaliar</h3><p>Medição no teste, que ele não viu.</p></div>
+<div class="cd r" style="--i:4"><svg class="ic" viewBox="0 0 36 36"><path d="M4 18h25M21 9l9 9-9 9"/></svg><h3>5. Usar</h3><p>Previsão para casos novos.</p></div></div>
+<div class="cd r w ov" style="--i:5;margin-top:26px"><div><h3>Por que testar em dados não vistos?</h3><p>Um modelo pode <b>decorar o treino</b> (overfitting, ou sobreajuste) e falhar na prática. Só o desempenho em dados novos mostra se ele aprendeu padrões ou apenas memorizou exemplos.</p></div><svg viewBox="0 0 300 130" fill="none" stroke-width="3"><g fill="var(--t)" stroke="none"><circle cx="20" cy="90" r="5"/><circle cx="60" cy="60" r="5"/><circle cx="100" cy="85" r="5"/><circle cx="140" cy="40" r="5"/><circle cx="180" cy="65" r="5"/><circle cx="220" cy="30" r="5"/><circle cx="260" cy="50" r="5"/></g><path class="ln" d="M20 90L60 60L100 85L140 40L180 65L220 30L260 50" stroke="var(--w)"/><path d="M10 95L290 32" stroke="var(--a)"/><text x="6" y="122" font-size="13" fill="var(--a)" stroke="none">ajuste adequado</text><text x="150" y="122" font-size="13" fill="var(--w)" stroke="none">sobreajuste: decora o treino</text></svg></div></section>
+
+
+
+
+
+<section class="s dk"><p class="k">Algoritmo adotado</p><h2>Regressão logística</h2>
+<div style="display:grid;grid-template-columns:1.1fr 1fr;gap:28px"><div>
+<p class="r" style="--i:0">Modela a probabilidade da classe positiva: <code>P(y=1|x) = σ(β₀ + β₁x₁ + … + βₖxₖ)</code>, com <code>σ(z) = 1/(1+e⁻ᶻ)</code>. A sigmoide comprime qualquer valor real entre 0 e 1.</p>
+<p class="r" style="--i:1">A classe sai da comparação da probabilidade com um <b>limiar</b>, geralmente 0,5.</p>
+<p class="r" style="--i:2">Outros algoritmos (árvores, Random Forest, SVM, redes neurais) ficam como próximos passos.</p>
+<p class="r" style="--i:3">Como o ajuste é sensível à escala, os atributos são <b>padronizados</b> (média 0, desvio 1).</p></div>
+<svg viewBox="0 0 400 300" id="sg" style="margin-top:10px"><line x1="30" y1="270" x2="380" y2="270" stroke="var(--m)"/><line x1="205" y1="20" x2="205" y2="270" stroke="var(--l)"/><line x1="30" y1="145" x2="380" y2="145" stroke="var(--w)" stroke-dasharray="5"/><text x="34" y="138" fill="var(--w)" font-size="14">limiar 0,5</text><text x="34" y="35" fill="var(--m)" font-size="14">P = 1</text><text x="34" y="265" fill="var(--m)" font-size="14">P = 0</text><text x="260" y="292" fill="var(--m)" font-size="14">z = β₀ + Σ βⱼxⱼ</text><path id="sp" fill="none" stroke="var(--a)" stroke-width="4"/></svg></div></section>
+
+<section class="s lt"><p class="k">Conexão com Banco de Dados</p><h2>Do esquema relacional aos atributos</h2>
+<p class="r" style="--i:0">Quatro tabelas com restrições de integridade (PRIMARY KEY, FOREIGN KEY, CHECK, NOT NULL): <code>clientes</code> (contém o rótulo <code>cancelou</code>), <code>faturas</code> e <code>chamados</code> (1:N com clientes) e <code>predicoes</code> (1:1, saída do modelo).</p>
+<div class="g g2"><div class="cd w r" style="--i:1"><h3>O problema</h3><p>O modelo exige <b>uma linha por cliente</b>, mas faturas e chamados são 1:N. Juntar as três tabelas diretamente multiplicaria linhas e distorceria contagens.</p></div>
+<div class="cd r" style="--i:2"><h3>A solução: view <code>vw_atributos_cliente</code></h3><p>Subconsultas com COUNT, SUM e AVG por GROUP BY id_cliente, depois LEFT JOIN com clientes e COALESCE para zerar quem não tem faturas ou chamados.</p></div></div>
+<p class="r" style="--i:3">Atributos: idade, renda, limite, meses de relacionamento, faturas atrasadas, média de dias de atraso, utilização do limite, chamados e reclamações. <b>A engenharia de atributos acontece em SQL, dentro do SGBD</b>; o Python apenas consome o resultado.</p></section>
+
+<section class="s lt"><p class="k">Aplicação</p><h2>Dados, treinamento e persistência</h2>
+<div class="g g2"><div class="cd r" style="--i:0"><h3>Dados sintéticos</h3><p>1.500 clientes, 9.000 faturas e 1.593 chamados, com 24,8% de cancelamentos. Cada cliente tem um “risco” latente, não gravado, que influencia os atributos e o rótulo, com ruído (semente 42).</p></div>
+<div class="cd r" style="--i:1"><h3>Treinamento</h3><p>View lida com pandas; divisão estratificada, 30% para teste (450 clientes); pipeline scikit-learn com <code>StandardScaler</code> e <code>LogisticRegression</code>; opção <code>class_weight="balanced"</code>.</p></div></div>
+<div class="cd r" style="--i:2;margin-top:22px"><h3>Volta ao banco</h3><p>Probabilidades e classes previstas do conjunto de teste são gravadas em <code>predicoes</code> e consultadas por SQL, em conexão somente leitura. A interface em Streamlit tem as abas Banco de dados, Modelo e Previsões no banco.</p></div>
+<div class="cd w r" style="--i:3;margin-top:16px"><p>Atenção: os autores definiram a relação entre atributos e rótulo, então o modelo “redescobre” regras embutidas. Os resultados ilustram a técnica, não o comportamento de clientes reais.</p></div></section>
+
+<section class="s mn"><p class="k">Análise exploratória por SQL</p><h2>Mais faturas atrasadas, mais cancelamentos</h2>
+<p>Taxa de cancelamento por número de faturas atrasadas (agregação da view).</p><div id="bars" style="margin-top:14px"></div></section>
+
+
+
+<section class="s dk"><p class="k">Resultados</p><h2>Acurácia isolada engana</h2>
+<p class="r" style="--i:0;font-size:19px;margin:0 0 10px"><b>Precisão:</b> entre os previstos como cancelamento, quantos cancelaram. <b>Recall:</b> entre os cancelamentos reais, quantos o modelo achou. <b>Linha de base</b> (sempre prever “fica”): 75,1%.</p><table class="r" style="--i:0"><tr><th>Métrica</th><th>Sem balanceamento</th><th>Com balanceamento</th></tr>
+<tr><td>Acurácia</td><td>81,1%</td><td>75,3%</td></tr><tr><td>Precisão</td><td>63,9%</td><td>50,3%</td></tr><tr><td>Recall</td><td>55,4%</td><td>82,1%</td></tr></table>
+<div style="display:flex;gap:40px;margin-top:16px;align-items:center" class="r" style="--i:1">
+<div><p class="m" style="font-size:16px;margin:0">Sem balanceamento (VN 303 · FP 35 / FN 50 · VP 62)</p><div class="cm"><div class="ok">303</div><div class="er">35</div><div class="er">50</div><div class="ok">62</div></div></div>
+<div><p class="m" style="font-size:16px;margin:0">Com balanceamento (VN 247 · FP 91 / FN 20 · VP 92)</p><div class="cm"><div class="ok">247</div><div class="er">91</div><div class="er">20</div><div class="ok">92</div></div></div>
+<p style="font-size:18px;max-width:330px">Sem balanceamento o modelo supera a base em apenas ~6 pontos e perde quase metade dos cancelamentos. Balancear eleva o recall ao custo de mais falsos alarmes.</p></div></section>
+
+<section class="s lt"><p class="k">Interpretação</p><h2>Faixas de risco: priorizando a retenção</h2>
+<div class="g g2"><div class="cd r" style="--i:0"><h3>Por que importa</h3><p>A taxa real cresce com a faixa de risco. Priorizar a retenção por probabilidade só é viável porque as previsões estão no banco e podem ser cruzadas com outras tabelas por SQL.</p></div>
+<div class="cd r" style="--i:1"><h3>Faixas de risco (sem balanceamento)</h3><table style="margin:0"><tr><th>Faixa</th><th>Clientes</th><th>Cancelaram</th></tr><tr><td>Baixo &lt;30%</td><td>294</td><td>10,5%</td></tr><tr><td>Médio</td><td>108</td><td>44,4%</td></tr><tr><td>Alto ≥70%</td><td>48</td><td>68,8%</td></tr></table></div></div></section>
+
+<section class="s mn"><p class="k">Comparação</p><h2>Supervisionado e não supervisionado</h2>
+<table class="r" style="--i:0"><tr><th></th><th>Supervisionado</th><th>Não supervisionado</th></tr>
+<tr><td>Entrada</td><td>Atributos + rótulo</td><td>Apenas atributos</td></tr><tr><td>Objetivo</td><td>Prever resultado conhecido</td><td>Descobrir estrutura</td></tr>
+<tr><td>Tarefas</td><td>Classificação, regressão</td><td>Agrupamento, associação, redução de dimensão</td></tr><tr><td>Avaliação</td><td>Objetiva, contra o rótulo</td><td>Mais subjetiva</td></tr>
+<tr><td>Custo de dados</td><td>Alto (rotulagem)</td><td>Menor</td></tr><tr><td>Neste contexto</td><td>Prever se cancela</td><td>Segmentar clientes em perfis</td></tr></table>
+<p class="r" style="--i:1">Podem se combinar: segmentar por agrupamento e treinar modelos dentro de cada segmento. Já o <code>GROUP BY</code> agrupa por regras do analista; o agrupamento não supervisionado descobre grupos nos próprios dados.</p></section>
+
+<section class="s dk"><p class="k">Vantagens, limitações e conclusão</p><h2>O que o trabalho mostra</h2>
+<div class="g g2" style="margin-top:8px"><div class="cd r" style="--i:0"><h3>Supervisionado em geral</h3><p>Vantagens: avaliação objetiva, algoritmos maduros, aplicação direta a negócios. Desafios: depende de rótulos caros, sensível a viés, risco de <i>data leakage</i> e mudança de distribuição ao longo do tempo.</p></div>
+<div class="cd w r" style="--i:1"><h3>Limitações do trabalho</h3><p>Dados simulados; atributos sem garantia de anteceder o cancelamento (possível vazamento temporal); previsões só para os 30% de teste; um modelo e uma divisão, sem validação cruzada.</p></div></div>
+<div class="cd r" style="--i:2;margin-top:20px"><h3>Conclusão</h3><p>SGBD e aprendizado supervisionado formam um ciclo: o banco armazena e agrega os dados, o modelo devolve probabilidades que viram consulta SQL. Avaliar contra uma linha de base e escolher métricas e balanceamento são decisões de negócio, não só técnicas.</p></div>
+<p class="r m" style="--i:3;font-size:18px">Próximos passos propostos: árvores e Random Forest, validação cruzada, ajuste de limiar, agrupamento, janela temporal anterior ao evento e base pública real.</p></section>
+
+<section class="s lt"><p class="k">Referências</p><h2>Fontes do artigo</h2>
+<ul style="columns:2;gap:36px;font-size:16px"><li>BREIMAN. Random forests. Machine Learning, 2001.</li><li>CHAPMAN et al. CRISP-DM 1.0. SPSS, 2000.</li><li>CORTES; VAPNIK. Support-vector networks. 1995.</li><li>ELMASRI; NAVATHE. Sistemas de banco de dados. 7. ed. Pearson, 2018.</li><li>GÉRON. Mãos à obra: AM com Scikit-Learn, Keras &amp; TensorFlow. 2. ed. Alta Books, 2021.</li><li>HASTIE; TIBSHIRANI; FRIEDMAN. The elements of statistical learning. 2. ed. Springer, 2009.</li><li>HOSMER; LEMESHOW; STURDIVANT. Applied logistic regression. 3. ed. Wiley, 2013.</li><li>JAIN. Data clustering: 50 years beyond K-means. 2010.</li><li>JAMES et al. An introduction to statistical learning. 2. ed. Springer, 2021.</li><li>MITCHELL. Machine learning. McGraw-Hill, 1997.</li><li>PEDREGOSA et al. Scikit-learn. JMLR, 2011.</li><li>RUSSELL; NORVIG. Inteligência artificial. 3. ed. Elsevier, 2013.</li><li>SAITO; REHMSMEIER. Precision-recall plot… PLoS ONE, 2015.</li><li>SILBERSCHATZ; KORTH; SUDARSHAN. Sistema de banco de dados. 6. ed. Elsevier, 2012.</li><li>SQLite, About SQLite; Streamlit documentation (2026).</li></ul></section>
+</div>
+<div id="ui"><button id="pv" aria-label="Anterior">‹</button><div id="pg"><div id="pb"></div></div><span id="n"></span><button id="nx" aria-label="Próximo">›</button></div>
+<script>
+const S=[...document.querySelectorAll('.s')],st=document.getElementById('st');let c=0;
+S.forEach(s=>s.querySelectorAll('.r').forEach((e,i)=>{if(!e.style.getPropertyValue('--i'))e.style.setProperty('--i',i)}));
+(function(){const g=document.getElementById('cv');let s=7,h='',d='M0 250';const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let x=10;x<=500;x+=10)d+='L'+x+' '+(250+70*Math.sin(x/70)).toFixed(0);for(let i=0;i<64;i++){const x=20+r()*460,y=20+r()*460;h+=y>250+70*Math.sin(x/70)?`<circle class="pt" style="--i:${i}" cx="${x|0}" cy="${y|0}" r="7" fill="#f2b632"/>`:`<rect class="pt" style="--i:${i}" x="${(x-6)|0}" y="${(y-6)|0}" width="12" height="12" fill="#f4efdf"/>`}g.insertAdjacentHTML('beforeend',h+`<path class="ln" d="${d}" stroke="#ff8a5c" stroke-width="3" stroke-dasharray="1400"/>`)})();
+let d='M';for(let x=-6;x<=6;x+=.25){d+=(x==-6?'':'L')+(205+x*28).toFixed(1)+' '+(270-250/(1+Math.exp(-x))).toFixed(1)}document.getElementById('sp').setAttribute('d',d);
+[[0,7.2],[1,18.1],[2,30.5],[3,46.3],[4,57.7],[5,71.4],[6,92.1]].forEach(([k,v],i)=>{document.getElementById('bars').insertAdjacentHTML('beforeend',`<div class="row"><span>${k} atrasada${k==1?'':'s'}</span><div><div class="bar" style="--i:${i};--w:${v}%"></div></div><b>${v}%</b></div>`)});
+function go(n){c=Math.max(0,Math.min(S.length-1,n));S.forEach((s,i)=>{s.classList.toggle('on',i==c);s.classList.toggle('out',i<c)});
+pb.style.width=(c+1)/S.length*100+'%';document.getElementById('n').textContent=(c+1)+' / '+S.length;location.hash=c+1}
+function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);st.style.transform=`translate(${-640*k}px,${-360*k}px) scale(${k})`}
+addEventListener('resize',fit);fit();
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(c+1)}if(['ArrowLeft','PageUp','Backspace'].includes(e.key))go(c-1);if(e.key=='Home')go(0);if(e.key=='End')go(S.length-1)});
+pv.onclick=()=>go(c-1);nx.onclick=()=>go(c+1);
+let x0;addEventListener('touchstart',e=>x0=e.touches[0].clientX);addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)go(c+(dx<0?1:-1))});
+go((parseInt(location.hash.slice(1))||1)-1);
+</script></body></html>
